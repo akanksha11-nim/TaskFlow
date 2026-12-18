@@ -14,6 +14,13 @@ TaskFlow is a full-stack task management application built using the MERN stack.
 - Task status tracking
 - Search and filter tasks
 - Task statistics dashboard
+- Productivity Analytics Dashboard
+  - Total tasks, completed tasks, pending tasks, in-progress tasks and overdue tasks
+  - Overall task completion percentage
+  - Weekly productivity chart showing completed tasks per day (Monday–Sunday)
+  - Responsive analytics dashboard
+  - Loading, empty and error states
+  - Analytics limited to the authenticated user's tasks
 - MongoDB Atlas database integration
 - Responsive user interface
 
@@ -33,6 +40,9 @@ TaskFlow is a full-stack task management application built using the MERN stack.
 
 ### Dashboard Task
 ![Task Form](screenshots/dashboardtasks.png)
+
+### Analytics Task
+![Task Form](screenshots/analytics.png)
 
 ## Technology Stack
 
@@ -154,6 +164,8 @@ Code0 was used during development to understand the project, assist with impleme
 
 5. **Error Handling and Configuration:** Used Code0 to implement centralized error handling, environment validation, CORS configuration and Helmet security headers.
 
+6. **Productivity Analytics Dashboard:** Used Code0 to implement task statistics, completion percentage and a Monday–Sunday weekly productivity chart. It also added server-managed completion timestamps and tests while preserving user-specific task access.
+
 ### Independent Verification
 
 The generated changes were reviewed and tested independently. Backend tests, frontend lint checks, authentication workflows, task operations, user isolation, CORS responses and security headers were verified.
@@ -166,7 +178,6 @@ The generated changes were reviewed and tested independently. Backend tests, fro
 
 ## Future Enhancements
 
-- Productivity analytics
 - Calendar integration
 - Kanban board
 - Task reminders and notifications

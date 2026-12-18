@@ -52,6 +52,7 @@ router.post("/", async (req, res, next) => {
       description,
       priority,
       dueDate: dueDate || null,
+      completedAt: status === "Completed" ? new Date() : null,
       status
     });
 
@@ -142,7 +143,25 @@ router.put("/:id", async (req, res, next) => {
 
     if (priority !== undefined) updates.priority = priority;
     if (dueDate !== undefined) updates.dueDate = dueDate || null;
-    if (status !== undefined) updates.status = status;
+    if (status !== undefined) {
+      const currentTask = await Task.findOne({
+        _id: req.params.id,
+        user: req.user.id
+      });
+
+      if (!currentTask) {
+        return next(new ApiError(404, "Task not found"));
+      }
+
+      updates.status = status;
+      if (status === "Completed") {
+        if (currentTask.status !== "Completed") {
+          updates.completedAt = new Date();
+        }
+      } else {
+        updates.completedAt = null;
+      }
+    }
 
     const task = await Task.findOneAndUpdate(
       {
