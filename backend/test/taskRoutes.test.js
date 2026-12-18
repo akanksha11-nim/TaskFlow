@@ -4,7 +4,10 @@ const test = require("node:test");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const Task = require("../models/Task");
+const User = require("../models/User");
 const taskRoutes = require("../routes/taskRoutes");
+const jwtConfig = require("../config/jwt");
+const errorMiddleware = require("../middleware/errorMiddleware");
 
 const originalJwtSecret = process.env.JWT_SECRET;
 process.env.JWT_SECRET = "task-routes-test-secret";
@@ -18,9 +21,12 @@ test.after(() => {
 });
 
 const withTaskServer = async (run) => {
+  const originalFindById = User.findById;
+  User.findById = async (id) => ({ _id: id });
   const app = express();
   app.use(express.json());
   app.use("/api/tasks", taskRoutes);
+  app.use(errorMiddleware);
 
   const server = createServer(app);
   await new Promise((resolve, reject) => {
@@ -33,6 +39,7 @@ const withTaskServer = async (run) => {
   try {
     await run(`http://127.0.0.1:${port}/api/tasks`);
   } finally {
+    User.findById = originalFindById;
     await new Promise((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
     });
@@ -49,7 +56,12 @@ const postTask = (url, token, body) => fetch(url, {
 });
 
 const createToken = (id = "507f1f77bcf86cd799439011") => (
-  jwt.sign({ id }, process.env.JWT_SECRET)
+  jwt.sign({ id }, process.env.JWT_SECRET, {
+    algorithm: jwtConfig.algorithm,
+    audience: jwtConfig.audience,
+    expiresIn: jwtConfig.expiresIn,
+    issuer: jwtConfig.issuer
+  })
 );
 
 test("task creation trims title and assigns the authenticated owner", async () => {
@@ -94,6 +106,34 @@ test("task creation rejects a whitespace-only title", async () => {
   } finally {
     Task.create = originalCreate;
   }
+});
+
+test("task creation rejects invalid types and field length violations", async () => {
+  await withTaskServer(async (baseUrl) => {
+    const token = createToken();
+    const invalidTitle = await postTask(baseUrl, token, {
+      title: 123
+    });
+    assert.equal(invalidTitle.status, 400);
+
+    const longDescription = await postTask(baseUrl, token, {
+      title: "Valid title",
+      description: "a".repeat(2001)
+    });
+    assert.equal(longDescription.status, 400);
+
+    const invalidPriority = await postTask(baseUrl, token, {
+      title: "Valid title",
+      priority: "Urgent"
+    });
+    assert.equal(invalidPriority.status, 400);
+
+    const invalidStatus = await postTask(baseUrl, token, {
+      title: "Valid title",
+      status: "Blocked"
+    });
+    assert.equal(invalidStatus.status, 400);
+  });
 });
 
 test("task lookup scopes queries to the authenticated user", async () => {

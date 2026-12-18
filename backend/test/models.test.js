@@ -24,6 +24,28 @@ test("User normalizes email by trimming and lowercasing", async () => {
   assert.equal(user.email, "ada@example.com");
 });
 
+test("User rejects malformed and overlong email values", async () => {
+  const malformed = new User({
+    name: "Ada",
+    email: "not-an-email",
+    password: "hashed-password"
+  });
+
+  await assert.rejects(malformed.validate(), (error) => (
+    Boolean(error.errors.email)
+  ));
+
+  const overlong = new User({
+    name: "Ada",
+    email: `${"a".repeat(245)}@example.com`,
+    password: "hashed-password"
+  });
+
+  await assert.rejects(overlong.validate(), (error) => (
+    Boolean(error.errors.email)
+  ));
+});
+
 test("Task requires an owner and title", async () => {
   await assert.rejects(new Task({}).validate(), (error) => {
     assert.ok(error.errors.user);
@@ -57,4 +79,25 @@ test("Task defaults priority, status, and due date", async () => {
   assert.equal(task.priority, "Medium");
   assert.equal(task.status, "Pending");
   assert.equal(task.dueDate, null);
+});
+
+test("Task rejects title and description length violations", async () => {
+  const longTitle = new Task({
+    user: "507f1f77bcf86cd799439011",
+    title: "a".repeat(121)
+  });
+
+  await assert.rejects(longTitle.validate(), (error) => (
+    Boolean(error.errors.title)
+  ));
+
+  const longDescription = new Task({
+    user: "507f1f77bcf86cd799439011",
+    title: "Plan project",
+    description: "a".repeat(2001)
+  });
+
+  await assert.rejects(longDescription.validate(), (error) => (
+    Boolean(error.errors.description)
+  ));
 });

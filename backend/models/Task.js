@@ -14,12 +14,15 @@ const taskSchema = new mongoose.Schema(
     title: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
+      minlength: 1,
+      maxlength: 120
     },
 
     description: {
       type: String,
-      default: ""
+      default: "",
+      maxlength: 2000
     },
 
     priority: {

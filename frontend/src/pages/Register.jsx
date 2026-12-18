@@ -29,8 +29,15 @@ function Register({ onRegister, onLoginClick }) {
       return setError("Passwords do not match");
     }
 
-    if (form.password.length < 8) {
-      return setError("Password must contain at least 8 characters");
+    if (form.password.length < 12 ||
+        form.password.length > 128 ||
+        !/[a-z]/.test(form.password) ||
+        !/[A-Z]/.test(form.password) ||
+        !/[0-9]/.test(form.password) ||
+        !/[^A-Za-z0-9\s]/.test(form.password)) {
+      return setError(
+        "Password must be 12-128 characters and include uppercase and lowercase letters, a number, and a symbol"
+      );
     }
 
     try {
@@ -97,11 +104,12 @@ function Register({ onRegister, onLoginClick }) {
             <input
               type="password"
               name="password"
-              placeholder="Minimum 8 characters"
+              placeholder="12-128 characters"
               value={form.password}
               onChange={handleChange}
               required
-              minLength={8}
+              minLength={12}
+              maxLength={128}
             />
           </div>
 

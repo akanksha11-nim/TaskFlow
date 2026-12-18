@@ -58,6 +58,13 @@ Create a .env file:
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_secret_key
+CORS_ORIGINS=http://localhost:5173
+
+`JWT_SECRET` must be at least 32 characters. `MONGO_URI` must use the
+`mongodb://` or `mongodb+srv://` scheme. `CORS_ORIGINS` is a comma-separated
+allowlist of exact HTTP(S) frontend origins; in production it must be set to
+the deployed frontend origin(s). For local non-production use, the backend
+defaults to `http://localhost:5173` if `CORS_ORIGINS` is omitted.
 
 Start backend:
 
@@ -70,7 +77,9 @@ Open another terminal:
 cd frontend
 npm install
 
-Create your frontend environment file if required:
+Create your frontend environment file if required. Set `VITE_API_URL` to the
+backend API base URL for deployments; the development default is
+`http://localhost:5000/api`.
 
 VITE_API_URL=http://localhost:5000/api
 
