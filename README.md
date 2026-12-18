@@ -47,13 +47,16 @@ TaskFlow/
 ### 1. Clone the repository
 
 git clone https://github.com/akanksha11-nim/TaskFlow.git
+cd TaskFlow
 
 ### 2. Backend setup
 
 cd backend
 npm install
 
-Create a .env file:
+Copy-Item .env.example .env
+
+Open the newly created backend/.env file and update the following values with your own configuration:
 
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
@@ -98,14 +101,58 @@ MongoDB Atlas is used to store:
 
 JWT is used to authenticate users and bcrypt is used to hash passwords.
 
+## Testing and Verification
+
+### Backend Testing
+- 36 backend tests passed.
+- Authentication and authorization tested.
+- Input validation tested.
+- Task CRUD operations tested.
+- Error handling tested.
+
+### Frontend Testing
+- ESLint checks passed without errors.
+- Registration and login tested.
+- Task creation, editing and deletion tested.
+- User-specific task isolation verified.
+
+### Security Verification
+- CORS allowlist manually tested.
+- Helmet security headers verified.
+- Production dependency audit completed with zero reported vulnerabilities.
+
+## AI-Assisted Development – Code0
+
+Code0 was used during development to understand the project, assist with implementation, identify issues and improve application security.
+
+### Development Activities
+
+1. **Project Understanding:** Used Code0 to analyze the existing project structure, frontend, backend APIs and database integration.
+
+2. **Testing and Debugging:** Used Code0 to review application workflows, improve test coverage and resolve frontend lint issues.
+
+3. **Input Validation:** Used Code0 to improve server-side validation for authentication and task-related inputs.
+
+4. **Authentication Security:** Used Code0 to strengthen JWT authentication, password handling and login rate limiting.
+
+5. **Error Handling and Configuration:** Used Code0 to implement centralized error handling, environment validation, CORS configuration and Helmet security headers.
+
+### Independent Verification
+
+The generated changes were reviewed and tested independently. Backend tests, frontend lint checks, authentication workflows, task operations, user isolation, CORS responses and security headers were verified.
+
+## Known Limitations
+
+- The application currently uses a local development configuration by default.
+- Production deployment requires configuring the backend, frontend and MongoDB connection.
+- The development dependency audit reports two moderate vulnerabilities in the nodemon/minimatch dependency chain; production dependencies have zero reported vulnerabilities.
+
 ## Future Enhancements
 
 - Productivity analytics
 - Calendar integration
 - Kanban board
-- Task reminders
-- Dark mode
-- User profile management
+- Task reminders and notifications
 
 ## Author
 
