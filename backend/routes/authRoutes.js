@@ -3,6 +3,14 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const jwtConfig = require("../config/jwt");
+const loginRateLimiter = require("../middleware/loginRateLimiter");
+const {
+  isValidEmail,
+  normalizeEmail,
+  validateName,
+  validatePassword
+} = require("../utils/validation");
 
 const router = express.Router();
 
@@ -11,28 +19,48 @@ const generateToken = (user) => {
   return jwt.sign(
     { id: user._id },
     process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+    {
+      algorithm: jwtConfig.algorithm,
+      audience: jwtConfig.audience,
+      expiresIn: jwtConfig.expiresIn,
+      issuer: jwtConfig.issuer
+    }
   );
 };
 
 // REGISTER
-router.post("/register", async (req, res) => {
+router.post("/register", async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
 
-    if (!name || !email || !password) {
+    if (typeof name !== "string" ||
+        typeof email !== "string" ||
+        typeof password !== "string") {
       return res.status(400).json({
         message: "Please fill all required fields"
       });
     }
 
-    if (password.length < 8) {
+    if (!validateName(name)) {
       return res.status(400).json({
-        message: "Password must be at least 8 characters"
+        message: "Name must be between 1 and 100 characters"
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({
+        message: "Please enter a valid email address"
+      });
+    }
+
+    const passwordError = validatePassword(password);
+    if (passwordError) {
+      return res.status(400).json({
+        message: passwordError
+      });
+    }
 
     const existingUser = await User.findOne({
       email: normalizedEmail
@@ -65,26 +93,33 @@ router.post("/register", async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: "Registration failed",
-      error: error.message
-    });
+    return next(error);
   }
 });
 
 // LOGIN
-router.post("/login", async (req, res) => {
+router.post("/login", loginRateLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== "string" ||
+        typeof password !== "string" ||
+        !email.trim() ||
+        !password) {
       return res.status(400).json({
         message: "Please enter email and password"
       });
     }
 
+    const normalizedEmail = normalizeEmail(email);
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({
+        message: "Please enter a valid email address"
+      });
+    }
+
     const user = await User.findOne({
-      email: email.trim().toLowerCase()
+      email: normalizedEmail
     });
 
     if (!user) {
@@ -117,10 +152,7 @@ router.post("/login", async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: "Login failed",
-      error: error.message
-    });
+    return next(error);
   }
 });
 

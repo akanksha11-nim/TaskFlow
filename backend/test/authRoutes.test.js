@@ -6,6 +6,9 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const authRoutes = require("../routes/authRoutes");
+const jwtConfig = require("../config/jwt");
+const loginRateLimiter = require("../middleware/loginRateLimiter");
+const errorMiddleware = require("../middleware/errorMiddleware");
 
 const originalJwtSecret = process.env.JWT_SECRET;
 process.env.JWT_SECRET = "auth-routes-test-secret";
@@ -18,21 +21,22 @@ test.after(() => {
   }
 });
 
-const withAuthServer = async (run) => {
+const withAuthServer = async (run, host = "127.0.0.1") => {
   const app = express();
   app.use(express.json());
   app.use("/api/auth", authRoutes);
+  app.use(errorMiddleware);
 
   const server = createServer(app);
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
+    server.listen(0, host, resolve);
   });
 
   const { port } = server.address();
 
   try {
-    await run(`http://127.0.0.1:${port}/api/auth`);
+    await run(`http://${host}:${port}/api/auth`);
   } finally {
     await new Promise((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
@@ -59,9 +63,23 @@ test("registration rejects missing fields and short passwords", async () => {
       const shortPassword = await postJson(`${baseUrl}/register`, {
         name: "Ada",
         email: "ada@example.com",
-        password: "short"
+        password: "Short1!"
       });
       assert.equal(shortPassword.status, 400);
+
+      const malformedEmail = await postJson(`${baseUrl}/register`, {
+        name: "Ada",
+        email: "not-an-email",
+        password: "StrongPass1!"
+      });
+      assert.equal(malformedEmail.status, 400);
+
+      const weakPassword = await postJson(`${baseUrl}/register`, {
+        name: "Ada",
+        email: "ada@example.com",
+        password: "alllowercase123"
+      });
+      assert.equal(weakPassword.status, 400);
     });
   } finally {
     User.findOne = originalFindOne;
@@ -90,22 +108,26 @@ test("registration normalizes email, hashes the password, and returns a JWT", as
       const response = await postJson(`${baseUrl}/register`, {
         name: " Ada ",
         email: " ADA@example.com ",
-        password: "long-enough-password"
+        password: "StrongPass1!"
       });
       const body = await response.json();
 
       assert.equal(response.status, 201);
       assert.equal(createdUser.name, "Ada");
       assert.equal(createdUser.email, "ada@example.com");
-      assert.notEqual(createdUser.password, "long-enough-password");
+      assert.notEqual(createdUser.password, "StrongPass1!");
       assert.equal(
-        await bcrypt.compare("long-enough-password", createdUser.password),
+        await bcrypt.compare("StrongPass1!", createdUser.password),
         true
       );
       assert.equal(
         jwt.verify(body.token, process.env.JWT_SECRET).id,
         createdUser._id
       );
+      const claims = jwt.verify(body.token, process.env.JWT_SECRET);
+      assert.equal(claims.iss, jwtConfig.issuer);
+      assert.equal(claims.aud, jwtConfig.audience);
+      assert.ok(claims.exp - claims.iat <= 60 * 60);
       assert.deepEqual(body.user, {
         id: createdUser._id,
         name: "Ada",
@@ -127,7 +149,7 @@ test("registration rejects an already-registered normalized email", async () => 
       const response = await postJson(`${baseUrl}/register`, {
         name: "Ada",
         email: " ADA@example.com ",
-        password: "long-enough-password"
+        password: "StrongPass1!"
       });
 
       assert.equal(response.status, 409);
@@ -186,13 +208,52 @@ test("login accepts the correct password and returns a JWT", async () => {
       const body = await response.json();
 
       assert.equal(response.status, 200);
-      assert.equal(jwt.verify(body.token, process.env.JWT_SECRET).id, user._id);
+      const claims = jwt.verify(body.token, process.env.JWT_SECRET);
+      assert.equal(claims.id, user._id);
+      assert.equal(claims.iss, jwtConfig.issuer);
+      assert.equal(claims.aud, jwtConfig.audience);
+      assert.ok(claims.exp - claims.iat <= 60 * 60);
       assert.deepEqual(body.user, {
         id: user._id,
         name: user.name,
         email: user.email
       });
     });
+  } finally {
+    User.findOne = originalFindOne;
+  }
+});
+
+test("login is rate limited after ten attempts and returns standard headers", async () => {
+  const originalFindOne = User.findOne;
+  User.findOne = async () => null;
+  await loginRateLimiter.resetKey("127.0.0.1");
+  await loginRateLimiter.resetKey("127.0.0.2");
+
+  try {
+    await withAuthServer(async (baseUrl) => {
+      let response;
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        response = await postJson(`${baseUrl}/login`, {
+          email: "ada@example.com",
+          password: "wrong-password"
+        });
+        assert.equal(response.status, 401);
+      }
+
+      response = await postJson(`${baseUrl}/login`, {
+        email: "ada@example.com",
+        password: "wrong-password"
+      });
+
+      assert.equal(response.status, 429);
+      assert.equal(
+        (await response.json()).message,
+        "Too many login attempts. Please try again later."
+      );
+      assert.equal(response.headers.get("ratelimit-limit"), "10");
+      assert.equal(response.headers.get("x-ratelimit-limit"), null);
+    }, "127.0.0.2");
   } finally {
     User.findOne = originalFindOne;
   }
