@@ -736,6 +736,94 @@
 .tf-stat-icon.orange { color: #e58b20; background: #fff3df; }
 .tf-stat-icon.blue { color: #2684d8; background: #e5f3ff; }
 .tf-stat-icon.green { color: #16a36a; background: #e2f8ed; }
+.tf-stat-icon.red { color: #dc4444; background: #fee8e8; }
+
+.tf-analytics-card {
+  margin-bottom: 28px;
+  padding: 25px 27px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.tf-analytics-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.tf-analytics-heading h2 {
+  margin: 0 0 7px;
+  font-size: 20px;
+}
+
+.tf-analytics-heading p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.tf-weekly-total {
+  color: #5145df;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tf-weekly-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tf-chart-day {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.tf-chart-count {
+  min-height: 18px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tf-chart-track {
+  display: flex;
+  width: 100%;
+  height: 145px;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #f1f3fb;
+}
+
+.tf-chart-bar {
+  width: 100%;
+  min-height: 0;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #8176f3, #5145df);
+  transition: height 180ms ease;
+}
+
+.tf-chart-label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tf-chart-message {
+  display: grid;
+  min-height: 170px;
+  place-items: center;
+  padding: 15px;
+  color: #64748b;
+  text-align: center;
+}
 
 .tf-task-section {
   background: white;
@@ -1076,6 +1164,18 @@
 
   .tf-task-section {
     padding: 16px;
+  }
+
+  .tf-analytics-card {
+    padding: 18px 15px;
+  }
+
+  .tf-weekly-chart {
+    gap: 7px;
+  }
+
+  .tf-chart-track {
+    height: 115px;
   }
 
   .tf-form-row {

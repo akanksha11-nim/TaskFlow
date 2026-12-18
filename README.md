@@ -34,6 +34,9 @@ TaskFlow is a full-stack task management application built using the MERN stack.
 ### Dashboard Task
 ![Task Form](screenshots/dashboardtasks.png)
 
+### Analytics Task
+![Task Form](screenshots/analytics.png)
+
 ## Technology Stack
 
 ### Frontend

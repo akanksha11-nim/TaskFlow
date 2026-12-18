@@ -55,6 +55,15 @@ const postTask = (url, token, body) => fetch(url, {
   body: JSON.stringify(body)
 });
 
+const putTask = (url, token, id, body) => fetch(`${url}/${id}`, {
+  method: "PUT",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`
+  },
+  body: JSON.stringify(body)
+});
+
 const createToken = (id = "507f1f77bcf86cd799439011") => (
   jwt.sign({ id }, process.env.JWT_SECRET, {
     algorithm: jwtConfig.algorithm,
@@ -81,6 +90,33 @@ test("task creation trims title and assigns the authenticated owner", async () =
       assert.equal(response.status, 201);
       assert.equal(createdTask.title, "Write tests");
       assert.equal(createdTask.user, "507f1f77bcf86cd799439011");
+    });
+  } finally {
+    Task.create = originalCreate;
+  }
+});
+
+test("creating a completed task records a server completion timestamp", async () => {
+  const originalCreate = Task.create;
+  let createdTask;
+  Task.create = async (fields) => {
+    createdTask = fields;
+    return fields;
+  };
+  const beforeRequest = new Date();
+
+  try {
+    await withTaskServer(async (baseUrl) => {
+      const response = await postTask(baseUrl, createToken(), {
+        title: "Already finished",
+        status: "Completed"
+      });
+
+      const afterRequest = new Date();
+      assert.equal(response.status, 201);
+      assert.ok(createdTask.completedAt instanceof Date);
+      assert.ok(createdTask.completedAt >= beforeRequest);
+      assert.ok(createdTask.completedAt <= afterRequest);
     });
   } finally {
     Task.create = originalCreate;
@@ -159,5 +195,116 @@ test("task lookup scopes queries to the authenticated user", async () => {
     });
   } finally {
     Task.findOne = originalFindOne;
+  }
+});
+
+test("transitioning a task to completed sets completedAt and scopes the update", async () => {
+  const originalFindOne = Task.findOne;
+  const originalFindOneAndUpdate = Task.findOneAndUpdate;
+  let lookup;
+  let update;
+  let options;
+  Task.findOne = async (query) => {
+    lookup = query;
+    return { status: "Pending" };
+  };
+  Task.findOneAndUpdate = async (query, updates, updateOptions) => {
+    update = { query, updates };
+    options = updateOptions;
+    return { ...updates };
+  };
+
+  try {
+    await withTaskServer(async (baseUrl) => {
+      const beforeRequest = new Date();
+      const response = await putTask(
+        baseUrl,
+        createToken(),
+        "507f1f77bcf86cd799439012",
+        { status: "Completed" }
+      );
+      const afterRequest = new Date();
+
+      assert.equal(response.status, 200);
+      assert.deepEqual(lookup, {
+        _id: "507f1f77bcf86cd799439012",
+        user: "507f1f77bcf86cd799439011"
+      });
+      assert.deepEqual(update.query, lookup);
+      assert.equal(update.updates.status, "Completed");
+      assert.ok(update.updates.completedAt instanceof Date);
+      assert.ok(update.updates.completedAt >= beforeRequest);
+      assert.ok(update.updates.completedAt <= afterRequest);
+      assert.equal(options.runValidators, true);
+    });
+  } finally {
+    Task.findOne = originalFindOne;
+    Task.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+test("reopening a completed task clears completedAt", async () => {
+  const originalFindOne = Task.findOne;
+  const originalFindOneAndUpdate = Task.findOneAndUpdate;
+  let updates;
+  Task.findOne = async () => ({
+    status: "Completed",
+    completedAt: new Date("2026-01-01T10:00:00.000Z")
+  });
+  Task.findOneAndUpdate = async (_query, nextUpdates) => {
+    updates = nextUpdates;
+    return nextUpdates;
+  };
+
+  try {
+    await withTaskServer(async (baseUrl) => {
+      const response = await putTask(
+        baseUrl,
+        createToken(),
+        "507f1f77bcf86cd799439012",
+        { status: "Pending" }
+      );
+
+      assert.equal(response.status, 200);
+      assert.equal(updates.status, "Pending");
+      assert.equal(updates.completedAt, null);
+    });
+  } finally {
+    Task.findOne = originalFindOne;
+    Task.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+test("editing an already completed task without a status change preserves its timestamp", async () => {
+  const originalFindOne = Task.findOne;
+  const originalFindOneAndUpdate = Task.findOneAndUpdate;
+  let updates;
+  let lookupCalled = false;
+  Task.findOne = async () => {
+    lookupCalled = true;
+    return { status: "Completed" };
+  };
+  Task.findOneAndUpdate = async (_query, nextUpdates) => {
+    updates = nextUpdates;
+    return nextUpdates;
+  };
+
+  try {
+    await withTaskServer(async (baseUrl) => {
+      const response = await putTask(
+        baseUrl,
+        createToken(),
+        "507f1f77bcf86cd799439012",
+        { title: "Updated title" }
+      );
+
+      assert.equal(response.status, 200);
+      assert.equal(updates.title, "Updated title");
+      assert.equal(Object.hasOwn(updates, "completedAt"), false);
+      assert.equal(lookupCalled, false);
+    });
+  } finally {
+    Task.findOne = originalFindOne;
+    Task.findOneAndUpdate = originalFindOneAndUpdate;
   }
 });

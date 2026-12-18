@@ -36,6 +36,11 @@ const taskSchema = new mongoose.Schema(
       default: null
     },
 
+    completedAt: {
+      type: Date,
+      default: null
+    },
+
     status: {
       type: String,
       enum: ["Pending", "In Progress", "Completed"],

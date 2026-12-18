@@ -13,7 +13,8 @@ import {
   LogOut,
   X,
   CalendarDays,
-  AlertCircle
+  AlertCircle,
+  Percent
 } from "lucide-react";
 
 function Dashboard({ user, onLogout }) {
@@ -208,6 +209,66 @@ function Dashboard({ user, onLogout }) {
     (task) => task.status === "Completed"
   ).length;
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+
+  const overdueTasks = tasks.filter((task) => {
+    if (!task.dueDate || task.status === "Completed") {
+      return false;
+    }
+
+    return new Date(task.dueDate).toISOString().slice(0, 10) < todayKey;
+  }).length;
+
+  const completionPercentage = totalTasks === 0
+    ? 0
+    : Math.round((completedTasks / totalTasks) * 100);
+
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const weeklyCompletions = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + index);
+    const dateKey = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
+
+    return {
+      key: dateKey,
+      label: date.toLocaleDateString(undefined, { weekday: "short" }),
+      count: tasks.filter((task) => {
+        if (task.status !== "Completed" || !task.completedAt) {
+          return false;
+        }
+
+        const completedAt = new Date(task.completedAt);
+        const completedDateKey = [
+          completedAt.getFullYear(),
+          String(completedAt.getMonth() + 1).padStart(2, "0"),
+          String(completedAt.getDate()).padStart(2, "0")
+        ].join("-");
+
+        return completedDateKey === dateKey;
+      }).length
+    };
+  });
+  const maxWeeklyCompletions = Math.max(
+    1,
+    ...weeklyCompletions.map(({ count }) => count)
+  );
+  const metricValue = (value) => (
+    loading || error ? "—" : value
+  );
+  const hasTasks = tasks.length > 0;
+  const hasWeeklyCompletions = weeklyCompletions.some(({ count }) => count > 0);
+
   const getPriorityClass = (priority) => {
     return priority.toLowerCase();
   };
@@ -279,39 +340,88 @@ function Dashboard({ user, onLogout }) {
 
         {/* STATISTICS */}
         <section className="tf-stats">
-
           <div className="tf-stat-card">
-            <div className="tf-stat-icon purple">
-              <ListTodo size={23} />
-            </div>
+            <div className="tf-stat-icon purple"><ListTodo size={23} /></div>
             <span>Total Tasks</span>
-            <h2>{totalTasks}</h2>
+            <h2>{metricValue(totalTasks)}</h2>
           </div>
-
           <div className="tf-stat-card">
-            <div className="tf-stat-icon orange">
-              <Clock size={23} />
-            </div>
-            <span>Pending</span>
-            <h2>{pendingTasks}</h2>
-          </div>
-
-          <div className="tf-stat-card">
-            <div className="tf-stat-icon blue">
-              <Clock size={23} />
-            </div>
-            <span>In Progress</span>
-            <h2>{progressTasks}</h2>
-          </div>
-
-          <div className="tf-stat-card">
-            <div className="tf-stat-icon green">
-              <CheckCircle size={23} />
-            </div>
+            <div className="tf-stat-icon green"><CheckCircle size={23} /></div>
             <span>Completed</span>
-            <h2>{completedTasks}</h2>
+            <h2>{metricValue(completedTasks)}</h2>
+          </div>
+          <div className="tf-stat-card">
+            <div className="tf-stat-icon orange"><Clock size={23} /></div>
+            <span>Pending</span>
+            <h2>{metricValue(pendingTasks)}</h2>
+          </div>
+          <div className="tf-stat-card">
+            <div className="tf-stat-icon blue"><Clock size={23} /></div>
+            <span>In Progress</span>
+            <h2>{metricValue(progressTasks)}</h2>
+          </div>
+          <div className="tf-stat-card">
+            <div className="tf-stat-icon red"><AlertCircle size={23} /></div>
+            <span>Overdue</span>
+            <h2>{metricValue(overdueTasks)}</h2>
+          </div>
+          <div className="tf-stat-card">
+            <div className="tf-stat-icon purple"><Percent size={23} /></div>
+            <span>Completion</span>
+            <h2>{metricValue(`${completionPercentage}%`)}</h2>
+          </div>
+        </section>
+
+        <section className="tf-analytics-card" aria-labelledby="weekly-analytics-title">
+          <div className="tf-analytics-heading">
+            <div>
+              <h2 id="weekly-analytics-title">Weekly Productivity</h2>
+              <p>Tasks completed each day this week</p>
+            </div>
+            <span className="tf-weekly-total">
+              {metricValue(weeklyCompletions.reduce(
+                (total, day) => total + day.count,
+                0
+              ))} completed
+            </span>
           </div>
 
+          {loading ? (
+            <div className="tf-chart-message">Loading weekly analytics...</div>
+          ) : error ? (
+            <div className="tf-chart-message">Weekly analytics unavailable.</div>
+          ) : !hasTasks ? (
+            <div className="tf-chart-message">
+              Create a task to start tracking your productivity.
+            </div>
+          ) : !hasWeeklyCompletions ? (
+            <div className="tf-chart-message">
+              No tasks completed this week yet.
+            </div>
+          ) : (
+            <div className="tf-weekly-chart" role="img" aria-label="Completed tasks by day this week">
+              {weeklyCompletions.map(({ key, label, count }) => (
+                <div
+                  className="tf-chart-day"
+                  key={key}
+                  aria-label={`${label}: ${count} completed`}
+                >
+                  <span className="tf-chart-count">{count || ""}</span>
+                  <div className="tf-chart-track">
+                    <div
+                      className="tf-chart-bar"
+                      style={{
+                        height: `${count === 0
+                          ? 0
+                          : Math.max(8, (count / maxWeeklyCompletions) * 100)}%`
+                      }}
+                    />
+                  </div>
+                  <span className="tf-chart-label">{label}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* TASK SECTION */}
