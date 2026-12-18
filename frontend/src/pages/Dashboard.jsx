@@ -12,7 +12,6 @@ import {
   Trash2,
   LogOut,
   X,
-  User,
   CalendarDays,
   AlertCircle
 } from "lucide-react";
@@ -58,8 +57,37 @@ function Dashboard({ user, onLogout }) {
   };
 
   useEffect(() => {
-    fetchTasks();
-  }, []);
+    let ignore = false;
+
+    const loadInitialTasks = async () => {
+      try {
+        const response = await API.get("/tasks");
+        if (!ignore) {
+          setTasks(response.data);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err.response?.data?.message || "Unable to load tasks."
+          );
+
+          if (err.response?.status === 401) {
+            onLogout();
+          }
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadInitialTasks();
+
+    return () => {
+      ignore = true;
+    };
+  }, [onLogout]);
 
   // Open form for creating a task
   const openCreateForm = () => {
