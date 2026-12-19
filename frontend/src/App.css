@@ -567,16 +567,22 @@
   color: #172554;
 }
 
+
 .tf-sidebar {
   width: 250px;
-  min-height: 100vh;
-  background: #192957;
-  padding: 28px 22px;
+  min-width: 250px;
+  height: 100vh;
+  background: #172554;
+  color: #ffffff;
+  padding: 28px 18px;
   display: flex;
   flex-direction: column;
-  color: white;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
 }
+
 
 .tf-logo {
   font-size: 27px;
@@ -1180,5 +1186,952 @@
 
   .tf-form-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ============================= */
+/* TASKFLOW CALENDAR VIEW */
+/* ============================= */
+
+.tf-nav-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  margin-bottom: 8px;
+}
+
+.tf-nav-item:hover {
+  background: #293d70;
+}
+
+.tf-calendar-section {
+  background: white;
+  padding: 27px;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.tf-calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.tf-calendar-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.tf-calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tf-calendar-controls button {
+  padding: 9px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  cursor: pointer;
+}
+
+.tf-calendar-controls button:hover {
+  background: #eeecff;
+}
+
+.tf-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 17px;
+  margin-bottom: 20px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.tf-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tf-calendar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.tf-calendar-dot.pending { background: #e59a25; }
+.tf-calendar-dot.in-progress { background: #2684d8; }
+.tf-calendar-dot.completed { background: #16a36a; }
+
+.tf-calendar-weekdays,
+.tf-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tf-calendar-weekdays {
+  margin-bottom: 9px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tf-calendar-day {
+  min-width: 0;
+  min-height: 105px;
+  padding: 9px;
+  border: 1px solid #e7eaf1;
+  border-radius: 10px;
+  background: white;
+  color: #172554;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tf-calendar-day:hover {
+  border-color: #8176f3;
+  background: #f8f7ff;
+}
+
+.tf-calendar-day.other-month {
+  background: #f8fafc;
+  color: #a0a8b8;
+}
+
+.tf-calendar-day.today {
+  border-color: #5145df;
+}
+
+.tf-calendar-day.selected {
+  background: #eeecff;
+  border: 2px solid #5145df;
+}
+
+.tf-calendar-day-number {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.tf-calendar-task-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tf-calendar-more {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.tf-selected-date-section {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid #e7eaf1;
+}
+
+.tf-selected-date-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tf-selected-date-heading h3 {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .tf-calendar-section {
+    padding: 16px;
+  }
+
+  .tf-calendar-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tf-calendar-day {
+    min-height: 75px;
+    padding: 5px;
+  }
+
+  .tf-calendar-day-number {
+    margin-bottom: 8px;
+  }
+
+  .tf-calendar-weekdays,
+  .tf-calendar-grid {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tf-calendar-day {
+    min-height: 58px;
+    padding: 4px;
+  }
+
+  .tf-calendar-weekdays {
+    font-size: 11px;
+  }
+
+  .tf-calendar-day-number {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  .tf-calendar-more {
+    font-size: 9px;
+  }
+
+  .tf-selected-date-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* ================================= */
+/* CALENDAR VIEW - CLASS FIXES       */
+/* ================================= */
+
+.tf-calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tf-calendar-legend .pending-dot {
+  background: #e59a25;
+}
+
+.tf-calendar-legend .in-progress-dot {
+  background: #2684d8;
+}
+
+.tf-calendar-legend .completed-dot {
+  background: #16a36a;
+}
+
+.tf-calendar-day-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.tf-calendar-day-tasks .pending-dot {
+  background: #e59a25;
+}
+
+.tf-calendar-day-tasks .in-progress-dot {
+  background: #2684d8;
+}
+
+.tf-calendar-day-tasks .completed-dot {
+  background: #16a36a;
+}
+
+.tf-calendar-task-count {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.tf-calendar-message,
+.tf-calendar-empty {
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #64748b;
+  text-align: center;
+}
+
+.tf-calendar-empty h3,
+.tf-calendar-empty p {
+  margin: 0;
+}
+
+.tf-calendar-empty svg {
+  color: #8176f3;
+}
+
+/* ================================= */
+/* KANBAN BOARD                      */
+/* ================================= */
+
+.tf-kanban-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.tf-kanban-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.tf-kanban-header h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  color: #172554;
+}
+
+.tf-kanban-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.tf-kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.tf-kanban-column {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e5e9f2;
+  border-radius: 14px;
+  background: #eef1f8;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.tf-kanban-column.drag-over {
+  background: #eeecff;
+  border: 2px dashed #6558e8;
+}
+
+.tf-kanban-column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tf-kanban-column-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #172554;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tf-kanban-column-count {
+  display: grid;
+  place-items: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: white;
+  color: #475569;
+  font-size: 12px;
+}
+
+.tf-kanban-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.tf-kanban-indicator.pending {
+  background: #e59a25;
+}
+
+.tf-kanban-indicator.in-progress {
+  background: #2684d8;
+}
+
+.tf-kanban-indicator.completed {
+  background: #16a36a;
+}
+
+.tf-kanban-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 140px;
+}
+
+.tf-kanban-card {
+  padding: 16px;
+  border: 1px solid #e5e9f2;
+  border-radius: 11px;
+  background: white;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  cursor: grab;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.tf-kanban-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(15, 23, 42, 0.08);
+}
+
+.tf-kanban-card:active {
+  cursor: grabbing;
+}
+
+.tf-kanban-card.dragging {
+  opacity: 0.45;
+}
+
+.tf-kanban-card h3 {
+  margin: 0 0 8px;
+  color: #172554;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.tf-kanban-card p {
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tf-kanban-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.tf-kanban-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f5;
+}
+
+.tf-kanban-card-footer .tf-due-date {
+  font-size: 11px;
+}
+
+.tf-kanban-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.tf-kanban-actions button {
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  border: none;
+  border-radius: 7px;
+  background: #f1f3f9;
+  color: #5145df;
+  cursor: pointer;
+}
+
+.tf-kanban-actions button:hover {
+  background: #eeecff;
+}
+
+.tf-kanban-actions button.delete {
+  color: #dc2626;
+}
+
+.tf-kanban-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  padding: 12px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  color: #94a3b8;
+  font-size: 13px;
+  text-align: center;
+}
+
+.tf-kanban-loading {
+  padding: 40px;
+  text-align: center;
+  color: #64748b;
+}
+
+/* ================================= */
+/* KANBAN RESPONSIVE DESIGN          */
+/* ================================= */
+
+@media (max-width: 1050px) {
+  .tf-kanban-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .tf-kanban-board {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-kanban-column {
+    padding: 13px;
+  }
+
+  .tf-kanban-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tf-calendar-weekdays,
+  .tf-calendar-grid {
+    gap: 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tf-kanban-card {
+    padding: 13px;
+  }
+
+  .tf-kanban-card-footer {
+    align-items: flex-start;
+  }
+}
+
+
+.tf-kanban-card-footer select {
+  min-width: 0;
+  max-width: 145px;
+  padding: 7px;
+  border: 1px solid #dce2ec;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+}
+
+
+/* Keep user profile and logout at sidebar bottom */
+.tf-user-card {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.tf-logout {
+  flex-shrink: 0;
+  margin-top: 14px;
+}
+
+
+/* ================================= */
+/* TASKFLOW DARK MODE                */
+/* ================================= */
+
+body.dark-mode {
+  background: #0f172a;
+  color: #e2e8f0;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+body.dark-mode .tf-layout {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+body.dark-mode .tf-main {
+  background: #0f172a;
+}
+
+body.dark-mode .tf-header h1,
+body.dark-mode .tf-kanban-header h2 {
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-header p,
+body.dark-mode .tf-task-heading p {
+  color: #94a3b8;
+}
+
+body.dark-mode .tf-stat-card,
+body.dark-mode .tf-analytics-card,
+body.dark-mode .tf-task-section,
+body.dark-mode .tf-calendar-section {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+body.dark-mode .tf-stat-card h2,
+body.dark-mode .tf-analytics-heading h2,
+body.dark-mode .tf-task-heading h2,
+body.dark-mode .tf-selected-date-heading h3 {
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-task-card,
+body.dark-mode .tf-modal,
+body.dark-mode .tf-kanban-card {
+  background: #273449;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+body.dark-mode .tf-task-details h3,
+body.dark-mode .tf-kanban-card h3 {
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-task-details p,
+body.dark-mode .tf-kanban-card p,
+body.dark-mode .tf-due-date {
+  color: #cbd5e1;
+}
+
+body.dark-mode .tf-search,
+body.dark-mode .tf-search input,
+body.dark-mode .tf-modal form input,
+body.dark-mode .tf-modal form textarea,
+body.dark-mode .tf-modal form select,
+body.dark-mode .tf-task-bottom select,
+body.dark-mode .tf-kanban-card-footer select {
+  background: #334155;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-search input::placeholder {
+  color: #94a3b8;
+}
+
+body.dark-mode .tf-filters button,
+body.dark-mode .tf-calendar-controls button,
+body.dark-mode .tf-task-actions button,
+body.dark-mode .tf-kanban-actions button,
+body.dark-mode .tf-close,
+body.dark-mode .tf-cancel-btn {
+  background: #334155;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+body.dark-mode .tf-calendar-day {
+  background: #273449;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+body.dark-mode .tf-calendar-day.other-month {
+  background: #1e293b;
+  color: #64748b;
+}
+
+body.dark-mode .tf-calendar-day.selected {
+  background: #37346b;
+  border-color: #8176f3;
+}
+
+body.dark-mode .tf-calendar-day:hover {
+  background: #334155;
+}
+
+body.dark-mode .tf-kanban-column {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+body.dark-mode .tf-kanban-column-title {
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-kanban-column-count {
+  background: #334155;
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-kanban-empty {
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+body.dark-mode .tf-chart-track {
+  background: #334155;
+}
+
+body.dark-mode .tf-chart-count,
+body.dark-mode .tf-chart-label {
+  color: #cbd5e1;
+}
+
+body.dark-mode .tf-weekly-total {
+  color: #a5b4fc;
+}
+
+body.dark-mode .tf-modal {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-modal-header h2 {
+  color: #f8fafc;
+}
+
+body.dark-mode .tf-modal-header p {
+  color: #94a3b8;
+}
+
+body.dark-mode .tf-modal form label {
+  color: #e2e8f0;
+}
+
+body.dark-mode .tf-task-actions button:hover,
+body.dark-mode .tf-kanban-actions button:hover {
+  background: #475569;
+}
+
+
+/* DARK MODE SIDEBAR TOGGLE */
+
+.tf-theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 15px;
+  margin-top: 12px;
+  border: 1px solid #405078;
+  border-radius: 10px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s;
+}
+
+.tf-theme-toggle:hover {
+  background: #344b89;
+}
+
+/* Dark mode transitions */
+.tf-layout,
+.tf-stat-card,
+.tf-analytics-card,
+.tf-task-section,
+.tf-calendar-section,
+.tf-kanban-column,
+.tf-task-card,
+.tf-modal {
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+
+/* HEADER ACTIONS */
+.tf-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tf-notification-wrapper {
+  position: relative;
+}
+
+.tf-notification-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #172554;
+  cursor: pointer;
+}
+
+.tf-notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #ef4444;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tf-notification-dropdown {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 30px);
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.13);
+  z-index: 100;
+  overflow: hidden;
+}
+
+.tf-notification-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tf-notification-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.tf-notification-heading button {
+  border: none;
+  background: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tf-notification-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.tf-notification-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+  background: white;
+  color: #172554;
+}
+
+.tf-notification-item:hover {
+  background: #f8fafc;
+}
+
+.tf-notification-item.read {
+  opacity: 0.6;
+}
+
+.tf-notification-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tf-notification-item.overdue .tf-notification-indicator {
+  background: #ef4444;
+}
+
+.tf-notification-item.upcoming .tf-notification-indicator {
+  background: #f59e0b;
+}
+
+.tf-notification-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.tf-notification-content strong {
+  font-size: 13px;
+}
+
+.tf-notification-content span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.tf-unread-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.tf-notification-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: #64748b;
+}
+
+.tf-notification-empty p {
+  font-size: 13px;
+}
+
+/* DARK MODE NOTIFICATIONS */
+body.dark-mode .tf-notification-btn,
+body.dark-mode .tf-notification-dropdown,
+body.dark-mode .tf-notification-item {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+body.dark-mode .tf-notification-item:hover {
+  background: #334155;
+}
+
+body.dark-mode .tf-notification-content span,
+body.dark-mode .tf-notification-empty {
+  color: #94a3b8;
+}
+
+body.dark-mode .tf-notification-heading {
+  border-color: #334155;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .tf-header-actions {
+    gap: 8px;
+  }
+
+  .tf-notification-dropdown {
+    right: -55px;
   }
 }
