@@ -1,5 +1,5 @@
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -20,6 +20,20 @@ function App() {
 
   const [page, setPage] = useState("login");
 
+  // Dark mode preference
+  const [darkMode, setDarkMode] = useState(
+    localStorage.getItem("darkMode") === "true"
+  );
+
+  useEffect(() => {
+    document.body.classList.toggle("dark-mode", darkMode);
+    localStorage.setItem("darkMode", darkMode);
+  }, [darkMode]);
+
+  const toggleDarkMode = () => {
+    setDarkMode((previous) => !previous);
+  };
+
   // Called after successful login or registration
   const handleAuthSuccess = (data) => {
     localStorage.setItem("token", data.token);
@@ -39,17 +53,17 @@ function App() {
     setPage("login");
   }, []);
 
-  // Show dashboard after login
   if (token && user) {
     return (
       <Dashboard
         user={user}
         onLogout={handleLogout}
+        darkMode={darkMode}
+        onToggleDarkMode={toggleDarkMode}
       />
     );
   }
 
-  // Show registration page
   if (page === "register") {
     return (
       <Register
@@ -59,7 +73,6 @@ function App() {
     );
   }
 
-  // Show login page
   return (
     <Login
       onLogin={handleAuthSuccess}

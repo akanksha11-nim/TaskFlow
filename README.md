@@ -13,14 +13,28 @@ TaskFlow is a full-stack task management application built using the MERN stack.
 - Task priority management
 - Task status tracking
 - Search and filter tasks
-- Task statistics dashboard
 - Productivity Analytics Dashboard
-  - Total tasks, completed tasks, pending tasks, in-progress tasks and overdue tasks
+  - Total, completed, pending, in-progress and overdue task statistics
   - Overall task completion percentage
   - Weekly productivity chart showing completed tasks per day (Monday–Sunday)
-  - Responsive analytics dashboard
-  - Loading, empty and error states
   - Analytics limited to the authenticated user's tasks
+- Calendar View
+  - Monthly calendar with previous and next month navigation
+  - Tasks displayed on their respective due dates
+  - Task status indicators
+  - View tasks by selecting a date
+  - Create and edit tasks directly from the calendar
+- Kanban Board
+  - Three columns: Pending, In Progress and Completed
+  - Drag-and-drop task status management
+- Dark Mode
+  - Toggle between light and dark themes
+  - Theme preference saved in local storage
+- In-App Notifications
+  - Notifications for overdue tasks
+  - Upcoming task due-date reminders
+  - Unread notification count
+  - Mark individual notifications or all notifications as read
 - MongoDB Atlas database integration
 - Responsive user interface
 
@@ -43,6 +57,15 @@ TaskFlow is a full-stack task management application built using the MERN stack.
 
 ### Analytics Task
 ![Task Form](screenshots/analytics.png)
+
+### Kanban Board
+![Task Form](screenshots/kanbanboard.png)
+
+### Calendar Task
+![Task Form](screenshots/calendar.png)
+
+### Darkmode Task
+![Task Form](screenshots/darkmode.png)
 
 ## Technology Stack
 
@@ -87,7 +110,7 @@ Open the newly created backend/.env file and update the following values with yo
 
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
+JWT_SECRET=your_secret_key_at_least_32_characters_long
 CORS_ORIGINS=http://localhost:5173
 
 `JWT_SECRET` must be at least 32 characters. `MONGO_URI` must use the
@@ -131,17 +154,23 @@ JWT is used to authenticate users and bcrypt is used to hash passwords.
 ## Testing and Verification
 
 ### Backend Testing
-- 36 backend tests passed.
+- 40 backend tests passed.
 - Authentication and authorization tested.
 - Input validation tested.
 - Task CRUD operations tested.
 - Error handling tested.
+- Task completion timestamp behavior tested.
 
 ### Frontend Testing
 - ESLint checks passed without errors.
 - Registration and login tested.
 - Task creation, editing and deletion tested.
 - User-specific task isolation verified.
+- Dashboard analytics tested.
+- Calendar View tested.
+- Kanban Board drag-and-drop tested.
+- Dark Mode tested.
+- In-App Notifications tested.
 
 ### Security Verification
 - CORS allowlist manually tested.
@@ -166,6 +195,8 @@ Code0 was used during development to understand the project, assist with impleme
 
 6. **Productivity Analytics Dashboard:** Used Code0 to implement task statistics, completion percentage and a Monday–Sunday weekly productivity chart. It also added server-managed completion timestamps and tests while preserving user-specific task access.
 
+The Calendar View, Kanban Board, Dark Mode and In-App Notifications were implemented manually with guidance and code review, rather than using Code0 for their implementation.
+
 ### Independent Verification
 
 The generated changes were reviewed and tested independently. Backend tests, frontend lint checks, authentication workflows, task operations, user isolation, CORS responses and security headers were verified.
@@ -178,9 +209,11 @@ The generated changes were reviewed and tested independently. Backend tests, fro
 
 ## Future Enhancements
 
-- Calendar integration
-- Kanban board
-- Task reminders and notifications
+- Email notifications and reminders
+- Task collaboration and sharing
+- Recurring tasks
+- Export task reports
+- Cloud deployment and production hosting
 
 ## Author
 
